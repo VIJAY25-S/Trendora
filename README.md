@@ -1,0 +1,76 @@
+# Trendora
+
+Trendora is a React/Vite storefront backed by an Express API and MongoDB.
+
+## Project structure
+
+```text
+Trendora/
+├── frontend/           # React/Vite customer and admin UI
+│   ├── public/
+│   └── src/
+│       ├── admin/
+│       ├── components/
+│       ├── context/
+│       ├── pages/
+│       └── services/
+├── backend/            # Express/MongoDB API
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   └── routes/
+└── package.json        # Workspace-level commands
+```
+
+## Requirements
+
+- Node.js 20.19+ or 22.12+
+- MongoDB running locally or a MongoDB Atlas connection string
+
+## Backend setup
+
+1. In `backend`, copy `.env.example` to `.env`.
+2. Set `MONGO_URI`, a unique `JWT_SECRET` (at least 32 characters), `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` (at least 12 characters).
+3. Install and start the API:
+
+   ```powershell
+   cd backend
+   npm install
+   npm run dev
+   ```
+
+The configured administrator is created on the first successful start if that email is not already registered. Public registration only creates customer accounts. The API listens on port 5000 by default.
+Customers sign in at `/login`; administrators use `/admin/login`. Successful administrator sign-in opens the protected dashboard at `/admin`.
+
+## Frontend setup
+
+In another terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Vite proxies `/api` requests to `http://localhost:5000`. Set `VITE_API_URL` if the deployed API uses a different URL. Set backend `CLIENT_URL` to the frontend origin (comma-separated for multiple origins) in production.
+
+After installing dependencies in both folders and configuring MongoDB, you can also start the backend and frontend together from the project root:
+
+```powershell
+npm run dev
+```
+
+The backend seeds the MongoDB catalog with starter products when the collection is empty. The storefront displays products returned by the API; an unavailable API is reported with a retry option rather than replaced with non-purchasable sample products.
+
+## Features
+
+- Product catalog and admin product management backed by MongoDB
+- Product search, category filters, and price/newest sorting
+- Customer registration, login, and authenticated order history
+- Cash-on-delivery checkout with server-verified product prices and stock
+- Live admin dashboard with order status, recent orders, and low-stock alerts
+- Admin product, category, order, and customer management
+- Admin dashboard metrics for products, orders, customer accounts, and sales
+
+Online payment processing is not enabled; checkout currently supports cash on delivery only.

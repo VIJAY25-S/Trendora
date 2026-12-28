@@ -1,0 +1,51 @@
+
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const connectDB = require("./config/db");
+const seedProductsIfEmpty = require("./config/seedProducts");
+const productRoutes = require("./routes/productRoutes");
+const authRoutes = require("./routes/authRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const { bootstrapAdmin } = require("./controllers/authController");
+const app = express();
+
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(",").map((origin) => origin.trim())
+  : true;
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json());
+app.use("/api/products", productRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/notifications", notificationRoutes);
+
+app.get("/", (req, res) => {
+  res.json({ message: "Trendora API is running" });
+});
+
+const PORT = process.env.PORT || 5000;
+
+if (require.main === module) {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    console.error("Trendora startup failed: JWT_SECRET must contain at least 32 characters.");
+    process.exitCode = 1;
+  } else {
+    connectDB()
+    .then(bootstrapAdmin)
+    .then(seedProductsIfEmpty)
+    .then(() => {
+      app.listen(PORT, () => console.log(`Trendora Server running on port ${PORT}`));
+    })
+    .catch((error) => {
+      console.error("Trendora startup failed:", error.message);
+      process.exitCode = 1;
+    });
+  }
+}
+
+module.exports = app;
