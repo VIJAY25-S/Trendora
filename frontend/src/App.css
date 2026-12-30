@@ -564,7 +564,7 @@ a {
   filter: saturate(0.92) contrast(1.03);
 }
 
-.product-image img[src="/steel-water-bottle.png"] {
+.product-image img[src^="https://images.unsplash.com/photo-1602143407151-7111542de6e8"] {
   object-fit: contain;
   object-position: center top;
 }
@@ -573,7 +573,7 @@ a {
   transform: scale(1.06);
 }
 
-.product-card:hover .product-image img[src="/steel-water-bottle.png"] {
+.product-card:hover .product-image img[src^="https://images.unsplash.com/photo-1602143407151-7111542de6e8"] {
   transform: none;
 }
 
