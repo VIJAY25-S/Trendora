@@ -565,7 +565,7 @@ a {
 }
 
 .product-image img[src^="https://images.unsplash.com/photo-1602143407151-7111542de6e8"] {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center top;
 }
 
