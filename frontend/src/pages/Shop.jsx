@@ -64,6 +64,15 @@ function Shop() {
           </div>
         </section>
 
+        <section className="reading-feature" aria-labelledby="shop-reading-title">
+          <div className="reading-feature-copy">
+            <p className="reading-feature-eyebrow">A LITTLE ESCAPE</p>
+            <h2 id="shop-reading-title">A good book goes with everything.</h2>
+            <p>Take a pause from the everyday with a story that stays with you.</p>
+          </div>
+          <img src="/book-cover.svg" alt="Illustration of a warm-toned hardcover book" />
+        </section>
+
         <div className="shop-controls">
           <div className="shop-search-row">
             <label className="shop-search">
