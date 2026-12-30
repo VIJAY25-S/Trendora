@@ -96,13 +96,13 @@ async function seedProductsIfEmpty() {
   }
 
   await Product.updateOne(
-    { name: "Book" },
+    { name: "Printed Casual Shirt" },
     {
       $set: {
-        name: "Printed Casual Shirt",
-        category: "Clothing",
-        description: "A relaxed-fit button-down shirt with a playful all-over print.",
-        image: "/printed-casual-shirt.svg",
+        name: "Jewellery",
+        category: "Accessories",
+        description: "A coordinated gold-tone necklace and earring set with elegant gemstone details.",
+        image: "/jewellery-set.svg",
       },
     }
   );

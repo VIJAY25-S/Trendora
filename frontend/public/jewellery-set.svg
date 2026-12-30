@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none">
+  <defs>
+    <linearGradient id="background" x1="58" y1="42" x2="582" y2="601" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8F4ED"/>
+      <stop offset="1" stop-color="#E9E0D3"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="170" y1="162" x2="465" y2="430" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0D28B"/>
+      <stop offset=".48" stop-color="#B98639"/>
+      <stop offset="1" stop-color="#F6D990"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="300" y1="393" x2="340" y2="445" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8FC7C0"/>
+      <stop offset="1" stop-color="#407E7A"/>
+    </linearGradient>
+    <filter id="shadow" x="116" y="146" width="408" height="385" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+  </defs>
+  <rect width="640" height="640" rx="28" fill="url(#background)"/>
+  <circle cx="503" cy="127" r="63" fill="#D6BD98" fill-opacity=".16"/>
+  <circle cx="129" cy="485" r="72" fill="#B99570" fill-opacity=".12"/>
+  <ellipse cx="321" cy="488" fill="#5A4630" fill-opacity=".16" filter="url(#shadow)" rx="168" ry="18"/>
+  <path d="M183 178c20 132 76 215 137 253 61-38 117-121 137-253" stroke="url(#gold)" stroke-linecap="round" stroke-width="9"/>
+  <path d="M194 178c19 125 71 202 126 237 55-35 107-112 126-237" stroke="#FFF0C3" stroke-linecap="round" stroke-opacity=".85" stroke-width="2"/>
+  <path d="m320 397 28 29-28 33-28-33 28-29Z" fill="url(#gold)"/>
+  <path d="m320 407 18 19-18 22-18-22 18-19Z" fill="url(#gem)" stroke="#FFF0C3" stroke-width="2"/>
+  <circle cx="320" cy="397" r="8" fill="#F5D88F" stroke="#B98639" stroke-width="3"/>
+  <path d="M215 246c-27 4-44 27-40 52 3 21 20 34 39 34s36-13 39-34c4-25-13-48-40-52Z" stroke="url(#gold)" stroke-width="8"/>
+  <path d="M425 246c-27 4-44 27-40 52 3 21 20 34 39 34s36-13 39-34c4-25-13-48-40-52Z" stroke="url(#gold)" stroke-width="8"/>
+  <path d="m214 331 1 16m210-16-1 16" stroke="#B98639" stroke-linecap="round" stroke-width="5"/>
+  <path d="m215 347 12 13-12 15-12-15 12-13Zm210 0 12 13-12 15-12-15 12-13Z" fill="url(#gem)" stroke="url(#gold)" stroke-width="5"/>
+  <circle cx="215" cy="347" r="3" fill="#FFF0C3"/>
+  <circle cx="425" cy="347" r="3" fill="#FFF0C3"/>
+</svg>
