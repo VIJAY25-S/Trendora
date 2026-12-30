@@ -566,7 +566,7 @@ a {
 
 .product-image img[src^="https://images.unsplash.com/photo-1602143407151-7111542de6e8"] {
   object-fit: cover;
-  object-position: center top;
+  object-position: center 20%;
 }
 
 .product-card:hover .product-image img {
