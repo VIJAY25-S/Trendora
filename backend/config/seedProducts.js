@@ -94,6 +94,11 @@ async function seedProductsIfEmpty() {
   if (addedCount > 0) {
     console.log(`Added ${addedCount} sample products to the existing catalog.`);
   }
+
+  await Product.updateOne(
+    { name: "Book", $or: [{ image: "" }, { image: { $exists: false } }] },
+    { $set: { image: "/book-cover.svg" } }
+  );
 }
 
 module.exports = seedProductsIfEmpty;

@@ -139,15 +139,6 @@ function Home() {
           )}
         </section>
 
-        <section className="reading-feature" aria-labelledby="home-reading-title">
-          <div className="reading-feature-copy">
-            <p className="reading-feature-eyebrow">A MOMENT TO UNWIND</p>
-            <h2 id="home-reading-title">A good book makes every day a little richer.</h2>
-            <p>Make room for a quiet moment and a story worth getting lost in.</p>
-          </div>
-          <img src="/book-cover.svg" alt="Illustration of a warm-toned hardcover book" />
-        </section>
-
         <section className="offer">
           <img
             className="offer-background"
