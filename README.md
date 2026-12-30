@@ -63,6 +63,17 @@ npm run dev
 
 The backend seeds the MongoDB catalog with starter products when the collection is empty. The storefront displays products returned by the API; an unavailable API is reported with a retry option rather than replaced with non-purchasable sample products.
 
+## Deploy to Render
+
+This repository includes a Render Blueprint for a single Node web service that builds the frontend and serves it with the API.
+
+1. Push the repository, including `render.yaml`, to GitHub.
+2. In Render, choose **New +** → **Blueprint** and connect this repository.
+3. Enter `MONGO_URI`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` (at least 12 characters) when prompted. Render generates `JWT_SECRET`.
+4. Deploy the Blueprint. Render uses `/api` as the health check.
+
+The MongoDB Atlas URI must allow connections from Render. Keep deployment secrets in Render's environment settings, not in Git or frontend `VITE_*` variables.
+
 ## Features
 
 - Product catalog and admin product management backed by MongoDB
