@@ -96,8 +96,15 @@ async function seedProductsIfEmpty() {
   }
 
   await Product.updateOne(
-    { name: "Book", $or: [{ image: "" }, { image: { $exists: false } }] },
-    { $set: { image: "/book-cover.svg" } }
+    { name: "Book" },
+    {
+      $set: {
+        name: "Printed Casual Shirt",
+        category: "Clothing",
+        description: "A relaxed-fit button-down shirt with a playful all-over print.",
+        image: "/printed-casual-shirt.svg",
+      },
+    }
   );
 }
 
