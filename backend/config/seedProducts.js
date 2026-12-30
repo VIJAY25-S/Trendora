@@ -102,9 +102,14 @@ async function seedProductsIfEmpty() {
         name: "Jewellery",
         category: "Accessories",
         description: "A coordinated gold-tone necklace and earring set with elegant gemstone details.",
-        image: "/jewellery-set.svg",
+        image: "/jewellery-product.png",
       },
     }
+  );
+
+  await Product.updateOne(
+    { name: "Jewellery", image: { $ne: "/jewellery-product.png" } },
+    { $set: { image: "/jewellery-product.png" } }
   );
 }
 
