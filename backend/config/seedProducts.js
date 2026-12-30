@@ -6,7 +6,7 @@ const additionalProducts = [
     price: 899,
     category: "Drinkware",
     description: "A leak-proof insulated bottle for work, travel and everyday hydration.",
-    image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800",
+    image: "/steel-water-bottle.png",
     stock: 18,
   },
   {
@@ -110,6 +110,15 @@ async function seedProductsIfEmpty() {
   await Product.updateOne(
     { name: "Jewellery", image: { $ne: "/jewellery-product.png" } },
     { $set: { image: "/jewellery-product.png" } }
+  );
+
+  await Product.updateOne(
+    {
+      name: "Premium Steel Water Bottle",
+      category: "Drinkware",
+      image: { $ne: "/steel-water-bottle.png" },
+    },
+    { $set: { image: "/steel-water-bottle.png" } }
   );
 }
 
