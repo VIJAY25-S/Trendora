@@ -1,5 +1,4 @@
 const Product = require("../models/Product");
-const Order = require("../models/Order");
 
 const confirmedDemoProducts = [
   { id: "6b2de3d4cdbf0cf135bf4264", name: "Classic White Sneakers" },
@@ -17,29 +16,10 @@ const confirmedDemoProducts = [
 ];
 
 async function deleteConfirmedDemoProducts() {
-  const products = await Product.find({
+  const result = await Product.deleteMany({
     $or: confirmedDemoProducts.map(({ id, name }) => ({ _id: id, name })),
-  }).select("_id name");
-  if (products.length === 0) return;
-
-  const productIds = products.map((product) => product._id);
-  const orderReferences = await Order.distinct("items.product", {
-    "items.product": { $in: productIds },
   });
-  const orderedIds = new Set(orderReferences.map(String));
-  const safeToDelete = products.filter((product) => !orderedIds.has(String(product._id)));
-  const skippedCount = products.length - safeToDelete.length;
-  const result = safeToDelete.length > 0
-    ? await Product.deleteMany({
-      $or: safeToDelete.map((product) => ({ _id: product._id, name: product.name })),
-    })
-    : { deletedCount: 0 };
-
-  if (result.deletedCount > 0 || skippedCount > 0) {
-    console.log(
-      `Removed ${result.deletedCount} confirmed demo products; kept ${skippedCount} with order history.`
-    );
-  }
+  if (result.deletedCount > 0) console.log(`Removed ${result.deletedCount} confirmed demo products.`);
 }
 
 module.exports = deleteConfirmedDemoProducts;
