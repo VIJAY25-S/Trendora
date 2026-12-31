@@ -5,6 +5,7 @@ const path = require("path");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
+const seedProductsIfEmpty = require("./config/seedProducts");
 
 const productRoutes = require("./routes/productRoutes");
 const authRoutes = require("./routes/authRoutes");
@@ -60,7 +61,15 @@ if (require.main === module) {
     process.exitCode = 1;
   } else {
     connectDB()
-      .then(bootstrapAdmin)
+      .then(async () => {
+        if (process.env.ALLOW_STARTUP_DB_WRITES === "true") {
+          await bootstrapAdmin();
+          await seedProductsIfEmpty();
+          return;
+        }
+
+        console.log("Startup admin bootstrap and product seeding are disabled.");
+      })
       .then(() => {
         app.listen(PORT, "0.0.0.0", () => {
           console.log(`Trendora Server running on port ${PORT}`);
