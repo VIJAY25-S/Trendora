@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
 
+const removedAccessoryImages = new Set([
+  "/products/classic-jewellery-set.png",
+  "/products/classic-analog-watch.png",
+  "/products/classic-sunglasses.png",
+  "/products/classic-wallet.png",
+  "/products/classic-leather-belt.png",
+  "/products/classic-handbag.png",
+]);
+
 export function useProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +26,11 @@ export function useProducts() {
           throw new Error("The products API returned an invalid response.");
         }
 
-        if (active) setProducts(data);
+        if (active) {
+          setProducts(
+            data.filter((product) => !removedAccessoryImages.has(product.image))
+          );
+        }
       } catch (requestError) {
         if (active) {
           setProducts([]);
