@@ -4,6 +4,7 @@ import SiteHeader from "../components/SiteHeader";
 import { useCart } from "../context/useCart";
 import { useProducts } from "../context/useProducts";
 import { useWishlist } from "../context/useWishlist";
+import { getProductAvailability } from "../productAvailability";
 
 function Wishlist() {
   const { wishlistIds, ready, removeFromWishlist } = useWishlist();
@@ -42,41 +43,46 @@ function Wishlist() {
               {wishlistProducts.length} {wishlistProducts.length === 1 ? "item" : "items"} saved
             </p>
             <div className="product-grid">
-              {wishlistProducts.map((product) => (
-                <article className="product-card" key={product._id}>
-                  <div className="product-image">
-                    <img src={product.image || "/favicon.svg"} alt={product.name} />
-                    {product.stock <= 0 && <span className="product-tag">Sold out</span>}
-                    <button
-                      type="button"
-                      className="wishlist-button active"
-                      aria-label={`Remove ${product.name} from wishlist`}
-                      onClick={() => removeFromWishlist(product._id)}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div className="product-info">
-                    <p className="product-category">
-                      {product.subcategory ? `${product.category} · ${product.subcategory}` : product.category}
-                    </p>
-                    <h3>{product.name}</h3>
-                    <p className="product-description">{product.description}</p>
-                    <div className="price">
-                      <strong>₹{Number(product.price).toLocaleString("en-IN")}</strong>
+              {wishlistProducts.map((product) => {
+                const availability = getProductAvailability(product);
+                return (
+                  <article className="product-card" key={product._id}>
+                    <div className="product-image">
+                      <img src={product.image || "/favicon.svg"} alt={product.name} />
+                      {availability.isSoldOut && <span className="product-tag">Sold out</span>}
+                      <button
+                        type="button"
+                        className="wishlist-button active"
+                        aria-label={`Remove ${product.name} from wishlist`}
+                        onClick={() => removeFromWishlist(product._id)}
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+                        </svg>
+                      </button>
                     </div>
-                    <button
-                      className="add-button"
-                      disabled={product.stock <= 0}
-                      onClick={() => addToCart(product)}
-                    >
-                      {product.stock <= 0 ? "Out of stock" : "Add to cart +"}
-                    </button>
-                  </div>
-                </article>
-              ))}
+                    <div className="product-info">
+                      <p className="product-category">
+                        {product.category}
+                      </p>
+                      <p className="product-brand">Brand: {product.brand || "—"}</p>
+                      <h3>{product.name}</h3>
+                      {product.description && <p className="product-description">{product.description}</p>}
+                      <div className="price">
+                        <strong>{product.price == null ? "Price not set" : `₹${Number(product.price).toLocaleString("en-IN")}`}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        className="add-button"
+                        disabled={!availability.canAddToCart}
+                        onClick={() => addToCart(product)}
+                      >
+                        {availability.label}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </>
         )}

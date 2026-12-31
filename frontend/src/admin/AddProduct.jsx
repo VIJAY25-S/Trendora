@@ -100,8 +100,8 @@ function AddProduct() {
             </select>
           </label>
           <label>
-            Subcategory (optional)
-            <select name="subcategoryId" value={form.subcategoryId} onChange={updateField} disabled={!form.categoryId}>
+            Subcategory
+            <select name="subcategoryId" value={form.subcategoryId} onChange={updateField} required disabled={!form.categoryId}>
               <option value="">Select a subcategory</option>
               {categories.find((category) => category._id === form.categoryId)?.subcategories.map((subcategory) => (
                 <option key={subcategory._id} value={subcategory._id}>{subcategory.name}</option>
@@ -115,7 +115,7 @@ function AddProduct() {
           </label>
           <label>
             Product image URL
-            <input name="image" type="url" value={form.image} onChange={updateField} />
+            <input name="image" type="url" value={form.image} onChange={updateField} required />
           </label>
           <label>
             Description

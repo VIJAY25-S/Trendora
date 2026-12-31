@@ -102,14 +102,6 @@ function SiteHeader() {
               <Link to={`/shop?category=${encodeURIComponent(category.name)}`}>
                 Shop all {category.name}
               </Link>
-              {category.subcategories.map((subcategory) => (
-                <Link
-                  key={subcategory._id}
-                  to={`/shop?category=${encodeURIComponent(category.name)}&subcategory=${encodeURIComponent(subcategory.name)}`}
-                >
-                  {subcategory.name}
-                </Link>
-              ))}
             </div>
           </details>
         ))}

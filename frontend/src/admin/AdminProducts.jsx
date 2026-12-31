@@ -47,6 +47,14 @@ function AdminProducts() {
       setError("Please enter a name, category, and a price greater than zero.");
       return;
     }
+    if (stock === "" || !Number.isInteger(Number(stock)) || Number(stock) < 0) {
+      setError("Please enter a valid stock quantity.");
+      return;
+    }
+    if (!editId && (!categoryId || categoryId === "legacy" || !subcategoryId || !image.trim())) {
+      setError("Choose a category, subcategory, and product image.");
+      return;
+    }
 
     const productData = {
       name,
@@ -81,7 +89,7 @@ function AdminProducts() {
   const startEdit = (product) => {
     setEditId(product._id);
     setName(product.name);
-    setPrice(product.price);
+    setPrice(product.price ?? "");
     setCategory(product.category);
     setSubcategory(product.subcategory || "");
     const matchedCategory = categoryData.find((item) => item._id === product.categoryId || item.name === product.category);
@@ -90,7 +98,7 @@ function AdminProducts() {
     setBrand(product.brand || "");
     setImage(product.image || "");
     setDescription(product.description || "");
-    setStock(product.stock ?? 10);
+    setStock(product.stock ?? "");
   };
 
   const clearForm = () => {
@@ -190,9 +198,10 @@ function AdminProducts() {
         </label>
 
         <label>
-          Subcategory (optional)
+          Subcategory
           <select
             value={subcategoryId}
+            required={!editId && categoryId !== "legacy"}
             onChange={(event) => {
               const selected = categoryData.find((item) => item._id === categoryId)?.subcategories.find((item) => item._id === event.target.value);
               setSubcategoryId(event.target.value);
@@ -212,6 +221,7 @@ function AdminProducts() {
         <input
           placeholder="Product Image URL"
           value={image}
+          required={!editId}
           onChange={(e) => setImage(e.target.value)}
         />
 
@@ -227,6 +237,7 @@ function AdminProducts() {
           value={stock}
           onChange={(e) => setStock(e.target.value)}
           min="0"
+          required
         />
 
         <button type="submit">
@@ -256,8 +267,8 @@ function AdminProducts() {
           >
             <h3>{product.name}</h3>
             <p>Category: {product.category}{product.subcategory ? ` · ${product.subcategory}` : ""}</p>
-            <p>Price: ₹{product.price}</p>
-            <p>Stock: {product.stock}</p>
+            <p>Price: {product.price == null ? "Price not set" : `₹${Number(product.price).toLocaleString("en-IN")}`}</p>
+            <p>Stock: {product.stock == null ? "Not set" : product.stock}</p>
 
             <button onClick={() => startEdit(product)}>
               Edit ✏️

@@ -315,25 +315,37 @@ function AdminCategories() {
         {!loading && !loadError && filteredCategories.length === 0 && <p className="empty-message">No matching categories found.</p>}
         {!loading && filteredCategories.length > 0 && (
           <div className="admin-list">
-            {filteredCategories.map((category) => (
-              <article className="admin-card category-admin-card" key={category._id}>
-                <img className="category-admin-image" src={category.image || "/favicon.svg"} alt="" onError={handleImageError} />
-                <div className="category-admin-copy">
-                  <h3>{category.name}</h3>
-                  <p>{productCounts[category.name]?.total || 0} products · {category.subcategories.length} subcategories</p>
-                  <div className="category-admin-subcategory-grid">
-                    {category.subcategories.map((item) => (
-                      <span key={item._id}><img src={item.image || "/favicon.svg"} alt="" onError={handleImageError} />{item.name} ({productCounts[category.name]?.subcategories[item.name] || 0})</span>
-                    ))}
+            {filteredCategories.map((category) => {
+              const productCount = productCounts[category.name]?.total || 0;
+              return (
+                <article className="admin-card category-admin-card" key={category._id}>
+                  <img className="category-admin-image" src={category.image || "/favicon.svg"} alt="" onError={handleImageError} />
+                  <div className="category-admin-copy">
+                    <h3>{category.name}</h3>
+                    <p>
+                      {productCount > 0 && `${productCount} ${productCount === 1 ? "product" : "products"} · `}
+                      {category.subcategories.length} subcategories
+                    </p>
+                    <div className="category-admin-subcategory-grid">
+                      {category.subcategories.map((item) => {
+                        const subcategoryProductCount = productCounts[category.name]?.subcategories[item.name] || 0;
+                        return (
+                          <span key={item._id}>
+                            <img src={item.image || "/favicon.svg"} alt="" onError={handleImageError} />
+                            {item.name}{subcategoryProductCount > 0 && ` (${subcategoryProductCount})`}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-                <div className="category-admin-actions">
-                  <Link className="secondary-button category-manage-link" to={`/admin/products?category=${encodeURIComponent(category.name)}`}>Products</Link>
-                  <button className="secondary-button" type="button" onClick={() => editCategory(category)}>Edit</button>
-                  <button className="secondary-button danger-button" type="button" onClick={() => deleteCategory(category)}>Delete</button>
-                </div>
-              </article>
-            ))}
+                  <div className="category-admin-actions">
+                    <Link className="secondary-button category-manage-link" to={`/admin/products?category=${encodeURIComponent(category.name)}`}>Products</Link>
+                    <button className="secondary-button" type="button" onClick={() => editCategory(category)}>Edit</button>
+                    <button className="secondary-button danger-button" type="button" onClick={() => deleteCategory(category)}>Delete</button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </main>

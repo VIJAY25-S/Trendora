@@ -1790,6 +1790,12 @@ button:disabled {
   font-weight: 700;
 }
 
+.subcategory-feature-card small {
+  display: block;
+  padding: 0 16px 14px;
+  color: #75685d;
+}
+
 .subcategory-feature-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 26px rgba(79, 48, 27, 0.13);

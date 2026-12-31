@@ -5,10 +5,12 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
+import { getProductAvailability } from "../productAvailability";
 import API from "../services/api";
 
 function Checkout() {
   const { cartItems, total, clearCart } = useCart();
+  const cartPurchasable = cartItems.every((item) => getProductAvailability(item).canAddToCart);
   const { user } = useAuth();
   const [name, setName] = useState(user?.name || "");
   const [phone, setPhone] = useState("");
@@ -76,6 +78,11 @@ function Checkout() {
           <section className="empty-state">
             <p>Your cart is empty.</p>
             <Link className="shop-button" to="/shop">Browse the shop</Link>
+          </section>
+        ) : !cartPurchasable ? (
+          <section className="empty-state">
+            <p>Checkout is unavailable until every cart item has a confirmed price and stock.</p>
+            <Link className="shop-button" to="/cart">Review your cart</Link>
           </section>
         ) : (
           <div className="checkout-layout">

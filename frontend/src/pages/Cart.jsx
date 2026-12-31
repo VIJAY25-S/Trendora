@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { useCart } from "../context/useCart";
+import { getProductAvailability } from "../productAvailability";
 
 function Cart() {
   const { cartItems, removeFromCart, total } = useCart();
+  const canCheckout = cartItems.every((item) => getProductAvailability(item).canAddToCart);
 
   return (
     <div className="app">
@@ -29,7 +31,10 @@ function Cart() {
                       <h2>{item.name}</h2>
                       <p>{item.category}</p>
                       <p>Qty: {item.quantity || 1}</p>
-                      <strong>₹{(Number(item.price) * (item.quantity || 1)).toLocaleString("en-IN")}</strong>
+                      <strong>{item.price == null
+                        ? "Price not set"
+                        : `₹${(Number(item.price) * (item.quantity || 1)).toLocaleString("en-IN")}`}
+                      </strong>
                     </div>
                     <button className="text-button" onClick={() => removeFromCart(productId)}>Remove</button>
                   </article>
@@ -41,7 +46,9 @@ function Cart() {
               <p><span>Subtotal</span><strong>₹{total.toLocaleString("en-IN")}</strong></p>
               <p><span>Shipping</span><strong>{total >= 999 ? "Free" : "Calculated at checkout"}</strong></p>
               <p className="summary-total"><span>Total</span><strong>₹{total.toLocaleString("en-IN")}</strong></p>
-              <Link className="primary-button button-link" to="/checkout">Continue to checkout</Link>
+              {canCheckout
+                ? <Link className="primary-button button-link" to="/checkout">Continue to checkout</Link>
+                : <p className="form-error" role="status">Checkout is unavailable until every item has a confirmed price and stock.</p>}
             </aside>
           </div>
         )}

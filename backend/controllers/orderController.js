@@ -36,6 +36,14 @@ const placeOrder = async (req, res) => {
     if (products.length !== quantities.size) {
       return res.status(400).json({ message: "One or more cart products are no longer available." });
     }
+    if (products.some((product) => (
+      !Number.isFinite(product.price)
+      || product.price <= 0
+      || !Number.isInteger(product.stock)
+      || product.stock < 1
+    ))) {
+      return res.status(409).json({ message: "One or more products do not have a confirmed price and available stock yet." });
+    }
 
     for (const product of products) {
       const quantity = quantities.get(String(product._id));

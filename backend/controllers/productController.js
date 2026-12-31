@@ -42,7 +42,7 @@ const resolveCategory = async (body) => {
 };
 
 const createLowStockNotification = async (product) => {
-  if (product.stock <= 5) {
+  if (Number.isFinite(product.stock) && product.stock <= 5) {
     await Notification.create({
       audience: "admin",
       type: "low_stock",
@@ -55,6 +55,20 @@ const createLowStockNotification = async (product) => {
 
 const addProduct = async (req, res) => {
   try {
+    if (!req.body.categoryId || !req.body.subcategoryId) {
+      return res.status(400).json({ message: "Select a main category and subcategory." });
+    }
+    if (typeof req.body.image !== "string" || !req.body.image.trim()) {
+      return res.status(400).json({ message: "Enter a product image URL." });
+    }
+    const price = Number(req.body.price);
+    if (!Number.isFinite(price) || price <= 0) {
+      return res.status(400).json({ message: "Enter a product price greater than zero." });
+    }
+    const stock = Number(req.body.stock);
+    if (req.body.stock == null || req.body.stock === "" || !Number.isInteger(stock) || stock < 0) {
+      return res.status(400).json({ message: "Enter a valid product stock quantity." });
+    }
     const categoryFields = await resolveCategory(req.body);
     const product = await Product.create({ ...req.body, ...categoryFields });
     await createLowStockNotification(product);
