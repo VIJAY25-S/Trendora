@@ -61,7 +61,7 @@ After installing dependencies in both folders and configuring MongoDB, you can a
 npm run dev
 ```
 
-The backend does not seed demo products. Add real products from the admin dashboard; the storefront displays products returned by the API and reports database/API errors with a retry option.
+The backend does not seed demo products. Add real products from the admin dashboard; the storefront displays products returned by the API and reports database/API errors with a retry option. The confirmed legacy demo product IDs are removed on startup only if they have no order history.
 
 ## Deploy to Render
 

@@ -7,6 +7,7 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const seedCategoriesIfEmpty = require("./config/seedCategories");
 const migrateLegacyCategories = require("./config/migrateLegacyCategories");
+const deleteConfirmedDemoProducts = require("./config/deleteConfirmedDemoProducts");
 
 const productRoutes = require("./routes/productRoutes");
 const authRoutes = require("./routes/authRoutes");
@@ -67,6 +68,7 @@ if (require.main === module) {
       .then(bootstrapAdmin)
       .then(seedCategoriesIfEmpty)
       .then(migrateLegacyCategories)
+      .then(deleteConfirmedDemoProducts)
       .then(() => {
         app.listen(PORT, "0.0.0.0", () => {
           console.log(`Trendora Server running on port ${PORT}`);
