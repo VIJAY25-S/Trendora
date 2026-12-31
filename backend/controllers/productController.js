@@ -30,7 +30,7 @@ const addProduct = async (req, res) => {
 
 const getProducts = async (req, res) => {
   try {
-    const products = await Product.find();
+    const products = await Product.find({ isVisible: { $ne: false } });
 
     res.status(200).json(products);
   } catch (error) {
@@ -40,7 +40,10 @@ const getProducts = async (req, res) => {
 
 const getProductById = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({
+      _id: req.params.id,
+      isVisible: { $ne: false },
+    });
 
     if (!product) {
       return res.status(404).json({ message: "Product not found" });

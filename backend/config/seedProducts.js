@@ -71,6 +71,59 @@ const initialProducts = [
   ...additionalProducts,
 ];
 
+const hiddenAccessoryNames = [
+  "Classic Jewellery Set",
+  "Classic Analog Watch",
+  "Classic Sunglasses",
+  "Classic Wallet",
+  "Classic Leather Belt",
+  "Classic Handbag",
+];
+
+async function restoreOriginalCatalog() {
+  const database = Product.db.db;
+  const migrationId = "restore-original-eight-product-catalog";
+  const migrationCollection = database.collection("catalog_migrations");
+
+  if (await migrationCollection.findOne({ _id: migrationId })) {
+    return;
+  }
+
+  const backupCollectionName = `${Product.collection.name}_backup_before_original_catalog`;
+  const backupExists = await database
+    .listCollections({ name: backupCollectionName }, { nameOnly: true })
+    .hasNext();
+
+  if (!backupExists) {
+    const snapshot = await Product.collection.find({}).toArray();
+    await database.createCollection(backupCollectionName);
+    if (snapshot.length > 0) {
+      await database.collection(backupCollectionName).insertMany(snapshot);
+    }
+  }
+
+  await Product.collection.updateMany(
+    { category: "Accessories", name: { $in: hiddenAccessoryNames } },
+    { $set: { isVisible: false } }
+  );
+
+  for (const product of initialProducts) {
+    await Product.updateOne(
+      { name: product.name, category: product.category },
+      { $set: { ...product, isVisible: true } },
+      { upsert: true, runValidators: true }
+    );
+  }
+
+  await migrationCollection.insertOne({
+    _id: migrationId,
+    backupCollection: backupCollectionName,
+    completedAt: new Date(),
+  });
+
+  console.log("Restored the original eight-product storefront catalog.");
+}
+
 async function seedProductsIfEmpty() {
   const productCount = await Product.countDocuments();
 
@@ -122,4 +175,4 @@ async function seedProductsIfEmpty() {
   );
 }
 
-module.exports = seedProductsIfEmpty;
+module.exports = { restoreOriginalCatalog, seedProductsIfEmpty };

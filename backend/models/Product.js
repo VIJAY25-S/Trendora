@@ -34,6 +34,11 @@ const productSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+
+    isVisible: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,
