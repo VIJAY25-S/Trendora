@@ -1,13 +1,17 @@
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
+import { useWishlist } from "../context/useWishlist";
 import { useEffect, useState } from "react";
 import API from "../services/api";
+import { useCategories } from "../context/useCategories";
 
 function SiteHeader() {
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
+  const { wishlistIds } = useWishlist();
   const [unreadCount, setUnreadCount] = useState(0);
+  const { categories } = useCategories();
 
   useEffect(() => {
     if (!user) {
@@ -56,6 +60,12 @@ function SiteHeader() {
             </svg>
             <span>Cart ({itemCount})</span>
           </Link>
+          <Link className="cart-button wishlist-nav-button" to="/wishlist">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+            </svg>
+            <span>Wishlist ({wishlistIds.length})</span>
+          </Link>
 
           {user ? (
             <>
@@ -84,6 +94,26 @@ function SiteHeader() {
           )}
         </div>
       </header>
+      <nav className="store-category-nav" aria-label="Browse product categories">
+        {categories.map((category) => (
+          <details className="store-category-menu" key={category._id}>
+            <summary>{category.name}</summary>
+            <div className="store-category-dropdown">
+              <Link to={`/shop?category=${encodeURIComponent(category.name)}`}>
+                Shop all {category.name}
+              </Link>
+              {category.subcategories.map((subcategory) => (
+                <Link
+                  key={subcategory._id}
+                  to={`/shop?category=${encodeURIComponent(category.name)}&subcategory=${encodeURIComponent(subcategory.name)}`}
+                >
+                  {subcategory.name}
+                </Link>
+              ))}
+            </div>
+          </details>
+        ))}
+      </nav>
     </>
   );
 }

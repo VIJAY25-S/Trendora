@@ -36,6 +36,7 @@ function CustomerDashboard() {
             <NavLink to="/dashboard" end>▦ <span>Dashboard</span></NavLink>
             <NavLink to="/my-orders">▤ <span>My orders</span></NavLink>
             <NavLink to="/notifications">🔔 <span>Notifications</span></NavLink>
+            <NavLink to="/wishlist">♡ <span>Wishlist</span></NavLink>
             <NavLink to="/shop">⌕ <span>Shop</span></NavLink>
           </nav>
           <Link className="admin-sidebar-store-link" to="/">← Back to store</Link>
