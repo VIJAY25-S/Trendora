@@ -12,14 +12,21 @@ function Categories() {
   const { addToCart } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedName = searchParams.get("category") || "";
+  const selectedSubcategoryName = searchParams.get("subcategory") || "";
   const selectedCategory = categories.find((category) => category.name === selectedName);
+  const selectedSubcategory = selectedCategory?.subcategories.find(
+    (subcategory) => subcategory.name === selectedSubcategoryName
+  );
   const productCounts = products.reduce((counts, product) => {
     counts[product.category] = (counts[product.category] || 0) + 1;
     return counts;
   }, {});
   const categoryProducts = useMemo(
-    () => products.filter((product) => product.category === selectedCategory?.name),
-    [products, selectedCategory]
+    () => products.filter((product) => (
+      product.category === selectedCategory?.name
+      && (!selectedSubcategoryName || product.subcategory === selectedSubcategoryName)
+    )),
+    [products, selectedCategory, selectedSubcategoryName]
   );
 
   return (
@@ -43,6 +50,15 @@ function Categories() {
           {!loading && selectedCategory && (
             <section className="category-subcategory-view">
               <button className="text-button category-back-button" type="button" onClick={() => setSearchParams({})}>← All categories</button>
+              {selectedSubcategory && (
+                <button
+                  className="text-button category-back-button"
+                  type="button"
+                  onClick={() => setSearchParams({ category: selectedCategory.name })}
+                >
+                  ← All {selectedCategory.name} subcategories
+                </button>
+              )}
               <div className="category-detail-heading">
                 <img src={selectedCategory.image || "/favicon.svg"} alt="" />
                 <div><p className="hero-label">THE COLLECTION</p><h2>{selectedCategory.name}</h2><p>{productCounts[selectedCategory.name] || 0} products</p></div>
@@ -52,7 +68,7 @@ function Categories() {
                   <Link
                     className="subcategory-feature-card"
                     key={subcategory._id}
-                    to={`/shop?category=${encodeURIComponent(selectedCategory.name)}&subcategory=${encodeURIComponent(subcategory.name)}`}
+                    to={`/categories?category=${encodeURIComponent(selectedCategory.name)}&subcategory=${encodeURIComponent(subcategory.name)}`}
                   >
                     <img src={subcategory.image || "/favicon.svg"} alt={subcategory.name} loading="lazy" />
                     <span>{subcategory.name}</span>
@@ -63,7 +79,7 @@ function Categories() {
               <section className="category-products-section">
                 <div className="section-heading">
                   <p className="hero-label">SHOP THE COLLECTION</p>
-                  <h2>{selectedCategory.name} products</h2>
+                  <h2>{selectedSubcategory ? `${selectedSubcategory.name} products` : `${selectedCategory.name} products`}</h2>
                 </div>
                 {productsError && (
                   <div className="api-notice" role="alert">
