@@ -435,6 +435,11 @@ const hiddenAccessoryNames = [
   "Classic Handbag",
 ];
 
+const removedProductNames = [
+  "Cloud Comfort Sneakers",
+  "Classic Leather Loafers",
+];
+
 async function restoreOriginalCatalog() {
   const database = Product.db.db;
   const migrationId = "restore-original-eight-product-catalog";
@@ -496,6 +501,21 @@ async function seedNewProducts() {
   }
 }
 
+async function hideRemovedProducts() {
+  const result = await Product.updateMany(
+    {
+      category: "Shoes",
+      name: { $in: removedProductNames },
+      isVisible: { $ne: false },
+    },
+    { $set: { isVisible: false } }
+  );
+
+  if (result.modifiedCount > 0) {
+    console.log(`Removed ${result.modifiedCount} products from the storefront.`);
+  }
+}
+
 async function seedProductsIfEmpty() {
   const productCount = await Product.countDocuments();
 
@@ -547,4 +567,9 @@ async function seedProductsIfEmpty() {
   );
 }
 
-module.exports = { restoreOriginalCatalog, seedNewProducts, seedProductsIfEmpty };
+module.exports = {
+  hideRemovedProducts,
+  restoreOriginalCatalog,
+  seedNewProducts,
+  seedProductsIfEmpty,
+};

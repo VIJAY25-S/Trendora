@@ -5,7 +5,11 @@ const path = require("path");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
-const { restoreOriginalCatalog, seedNewProducts } = require("./config/seedProducts");
+const {
+  hideRemovedProducts,
+  restoreOriginalCatalog,
+  seedNewProducts,
+} = require("./config/seedProducts");
 
 const productRoutes = require("./routes/productRoutes");
 const authRoutes = require("./routes/authRoutes");
@@ -61,6 +65,7 @@ if (require.main === module) {
     connectDB()
       .then(restoreOriginalCatalog)
       .then(seedNewProducts)
+      .then(hideRemovedProducts)
       .then(() => {
         app.listen(PORT, "0.0.0.0", () => {
           console.log(`Trendora Server running on port ${PORT}`);
