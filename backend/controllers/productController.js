@@ -1,6 +1,44 @@
 
 const Product = require("../models/Product");
 const Notification = require("../models/Notification");
+const Category = require("../models/Category");
+const mongoose = require("mongoose");
+
+const resolveCategory = async (body) => {
+  if (!body.categoryId) {
+    return {
+      category: body.category,
+      subcategory: body.subcategory || "",
+      categoryId: null,
+      subcategoryId: null,
+    };
+  }
+  if (!mongoose.isValidObjectId(body.categoryId)) {
+    const error = new Error("Select a valid category.");
+    error.status = 400;
+    throw error;
+  }
+  const category = await Category.findById(body.categoryId);
+  if (!category) {
+    const error = new Error("The selected category no longer exists.");
+    error.status = 400;
+    throw error;
+  }
+  const subcategory = body.subcategoryId
+    ? category.subcategories.id(body.subcategoryId)
+    : null;
+  if (body.subcategoryId && !subcategory) {
+    const error = new Error("Select a subcategory within the chosen category.");
+    error.status = 400;
+    throw error;
+  }
+  return {
+    category: category.name,
+    subcategory: subcategory?.name || "",
+    categoryId: category._id,
+    subcategoryId: subcategory?._id || null,
+  };
+};
 
 const createLowStockNotification = async (product) => {
   if (product.stock <= 5) {
@@ -16,7 +54,8 @@ const createLowStockNotification = async (product) => {
 
 const addProduct = async (req, res) => {
   try {
-    const product = await Product.create(req.body);
+    const categoryFields = await resolveCategory(req.body);
+    const product = await Product.create({ ...req.body, ...categoryFields });
     await createLowStockNotification(product);
 
     res.status(201).json({
@@ -24,7 +63,7 @@ const addProduct = async (req, res) => {
       product,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(error.status || (error.name === "ValidationError" ? 400 : 500)).json({ message: error.message });
   }
 };
 
@@ -55,9 +94,10 @@ const getProductById = async (req, res) => {
 
 const updateProduct = async (req, res) => {
   try {
+    const categoryFields = await resolveCategory(req.body);
     const product = await Product.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      { ...req.body, ...categoryFields },
       { new: true, runValidators: true }
     );
 
@@ -70,7 +110,7 @@ const updateProduct = async (req, res) => {
       product,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(error.status || (error.name === "ValidationError" || error.name === "CastError" ? 400 : 500)).json({ message: error.message });
   }
 };
 

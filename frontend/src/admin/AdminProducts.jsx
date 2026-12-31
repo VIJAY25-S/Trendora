@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import API from "../services/api";
+import { useCategories } from "../context/useCategories";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
@@ -12,6 +13,10 @@ function AdminProducts() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("");
+  const [subcategory, setSubcategory] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [subcategoryId, setSubcategoryId] = useState("");
+  const [brand, setBrand] = useState("");
   const [image, setImage] = useState("");
   const [description, setDescription] = useState("");
   const [stock, setStock] = useState("10");
@@ -20,6 +25,7 @@ function AdminProducts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const { categories: categoryData, error: categoriesError, retry: retryCategories } = useCategories();
   const categoryFilter = searchParams.get("category") || "";
   const categories = [...new Set(products.map((product) => product.category).filter(Boolean))].sort();
   const filteredProducts = categoryFilter
@@ -45,7 +51,11 @@ function AdminProducts() {
     const productData = {
       name,
       price: Number(price),
-      category,
+      categoryId: categoryId && categoryId !== "legacy" ? categoryId : "",
+      subcategoryId: categoryId && categoryId !== "legacy" ? subcategoryId : "",
+      category: categoryData.find((item) => item._id === categoryId)?.name || category,
+      subcategory: categoryData.find((item) => item._id === categoryId)?.subcategories.find((item) => item._id === subcategoryId)?.name || subcategory,
+      brand,
       image,
       description,
       stock: Number(stock),
@@ -73,6 +83,11 @@ function AdminProducts() {
     setName(product.name);
     setPrice(product.price);
     setCategory(product.category);
+    setSubcategory(product.subcategory || "");
+    const matchedCategory = categoryData.find((item) => item._id === product.categoryId || item.name === product.category);
+    setCategoryId(matchedCategory?._id || "legacy");
+    setSubcategoryId(matchedCategory?.subcategories.find((item) => item._id === product.subcategoryId || item.name === product.subcategory)?._id || "");
+    setBrand(product.brand || "");
     setImage(product.image || "");
     setDescription(product.description || "");
     setStock(product.stock ?? 10);
@@ -82,6 +97,10 @@ function AdminProducts() {
     setName("");
     setPrice("");
     setCategory("");
+    setSubcategory("");
+    setCategoryId("");
+    setSubcategoryId("");
+    setBrand("");
     setImage("");
     setDescription("");
     setStock("10");
@@ -115,6 +134,7 @@ function AdminProducts() {
       <p className="back-link"><Link className="primary-button" to="/admin/products/add">+ Add a product</Link></p>
       {error && <p className="form-error" role="alert">{error}</p>}
       {message && <p className="success-message" role="status">{message}</p>}
+      {categoriesError && <div className="error-panel" role="alert"><p>{categoriesError}</p><button className="secondary-button" type="button" onClick={retryCategories}>Retry categories</button></div>}
       <label className="admin-category-filter">
         Filter products by category
         <select
@@ -150,12 +170,44 @@ function AdminProducts() {
           required
         />
 
-        <input
-          placeholder="Category (Shoes, Fashion, Accessories)"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          required
-        />
+        <label>
+          Main category
+          <select
+            value={categoryId}
+            onChange={(event) => {
+              const selected = categoryData.find((item) => item._id === event.target.value);
+              setCategoryId(event.target.value);
+              setCategory(selected?.name || "");
+              setSubcategory("");
+              setSubcategoryId("");
+            }}
+            required
+          >
+            <option value="">Select a category</option>
+            {category && !categoryData.some((item) => item.name === category) && <option value="legacy">{category} (legacy product)</option>}
+            {categoryData.map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}
+          </select>
+        </label>
+
+        <label>
+          Subcategory (optional)
+          <select
+            value={subcategoryId}
+            onChange={(event) => {
+              const selected = categoryData.find((item) => item._id === categoryId)?.subcategories.find((item) => item._id === event.target.value);
+              setSubcategoryId(event.target.value);
+              setSubcategory(selected?.name || "");
+            }}
+            disabled={!categoryId || categoryId === "legacy"}
+          >
+            <option value="">Select a subcategory</option>
+            {categoryData.find((item) => item._id === categoryId)?.subcategories.map((item) => (
+              <option key={item._id} value={item._id}>{item.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <input placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} />
 
         <input
           placeholder="Product Image URL"
@@ -203,7 +255,7 @@ function AdminProducts() {
             className="admin-card product-admin-card"
           >
             <h3>{product.name}</h3>
-            <p>Category: {product.category}</p>
+            <p>Category: {product.category}{product.subcategory ? ` · ${product.subcategory}` : ""}</p>
             <p>Price: ₹{product.price}</p>
             <p>Stock: {product.stock}</p>
 

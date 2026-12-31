@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import "../App.css";
 import { useProducts } from "../context/useProducts";
+import { useCategories } from "../context/useCategories";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
@@ -58,11 +59,12 @@ function BenefitIcon({ name }) {
 
 function Home() {
   const { products, loading, error, retry } = useProducts();
-
-  const categories = useMemo(
-    () => ["All", ...new Set(products.map((product) => product.category).filter(Boolean))],
-    [products]
-  );
+  const { categories: categoryData, loading: categoriesLoading, error: categoriesError, retry: retryCategories } = useCategories();
+  const categories = useMemo(() => [
+    "All",
+    ...categoryData.map((category) => category.name),
+    ...new Set(products.map((product) => product.category).filter((item) => item && !categoryData.some((category) => category.name === item))),
+  ], [categoryData, products]);
 
   return (
     <div className="app">
@@ -112,13 +114,13 @@ function Home() {
             <div className="category-eyebrow"><span>Explore collections</span></div>
             <h2>Shop by category</h2>
           </div>
-          {error && (
+          {(error || categoriesError) && (
             <div className="api-notice" role="alert">
-              <span>{error}</span>
-              <button type="button" onClick={retry}>Try again</button>
+              <span>{categoriesError || error}</span>
+              <button type="button" onClick={categoriesError ? retryCategories : retry}>Try again</button>
             </div>
           )}
-          {loading ? (
+          {loading || categoriesLoading ? (
             <p className="page-message">Loading categories...</p>
           ) : (
             <div className="category-list">

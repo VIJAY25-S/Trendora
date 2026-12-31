@@ -77,11 +77,15 @@ The MongoDB Atlas URI must allow connections from Render. Keep deployment secret
 ## Features
 
 - Product catalog and admin product management backed by MongoDB
+- Database-driven main categories and subcategories with admin image uploads stored in MongoDB GridFS
 - Product search, category filters, and price/newest sorting
 - Customer registration, login, and authenticated order history
 - Cash-on-delivery checkout with server-verified product prices and stock
 - Live admin dashboard with order status, recent orders, and low-stock alerts
 - Admin product, category, order, and customer management
 - Admin dashboard metrics for products, orders, customer accounts, and sales
+
+Category images are uploaded by administrators to the MongoDB GridFS bucket and referenced by category/subcategory image URLs. Uploaded image URLs are generated from the API request host; set the optional backend `API_PUBLIC_URL` environment variable when the public API origin differs from the request host.
+On startup, recognized legacy categories are linked to the new catalog; existing products are retained.
 
 Online payment processing is not enabled; checkout currently supports cash on delivery only.

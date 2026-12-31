@@ -6,12 +6,15 @@ require("dotenv").config();
 
 const connectDB = require("./config/db");
 const seedProductsIfEmpty = require("./config/seedProducts");
+const seedCategoriesIfEmpty = require("./config/seedCategories");
+const migrateLegacyCategories = require("./config/migrateLegacyCategories");
 
 const productRoutes = require("./routes/productRoutes");
 const authRoutes = require("./routes/authRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
 
 const { bootstrapAdmin } = require("./controllers/authController");
 
@@ -26,6 +29,7 @@ app.use(express.json());
 
 // API Routes
 app.use("/api/products", productRoutes);
+app.use("/api/categories", categoryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin", adminRoutes);
@@ -62,7 +66,9 @@ if (require.main === module) {
   } else {
     connectDB()
       .then(bootstrapAdmin)
+      .then(seedCategoriesIfEmpty)
       .then(seedProductsIfEmpty)
+      .then(migrateLegacyCategories)
       .then(() => {
         app.listen(PORT, "0.0.0.0", () => {
           console.log(`Trendora Server running on port ${PORT}`);

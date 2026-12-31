@@ -1,19 +1,23 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/useCart";
+import { useWishlist } from "../context/useWishlist";
 import { useProducts } from "../context/useProducts";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import { useCategories } from "../context/useCategories";
 
 function Shop() {
   const [search, setSearch] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category") || "All";
+  const subcategory = searchParams.get("subcategory") || "";
   const [sort, setSort] = useState("featured");
   const [view, setView] = useState("grid");
-  const [wishlisted, setWishlisted] = useState(() => new Set());
   const { products, loading, error, retry } = useProducts();
+  const { categories: categoryData, error: categoryError, retry: retryCategories } = useCategories();
   const { addToCart } = useCart();
+  const { wishlistIds, toggleWishlist } = useWishlist();
 
   const categoryIcons = {
     All: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
@@ -27,15 +31,37 @@ function Shop() {
     Perfume: <path d="M10 3h4v3h-4V3Zm-2 3h8v3l3 4v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5l3-4V6Z" />,
   };
 
-  const categories = useMemo(
-    () => ["All", ...new Set(products.map((product) => product.category).filter(Boolean))],
-    [products]
+  const categories = useMemo(() => ["All", ...categoryData.map((item) => item.name)], [categoryData]);
+  const allCategories = useMemo(() => [
+    ...categories,
+    ...new Set(products.map((product) => product.category).filter((item) => item && !categories.includes(item))),
+  ], [categories, products]);
+  const subcategories = useMemo(
+    () => {
+      const configured = categoryData.find((item) => item.name === category);
+      if (configured) return configured.subcategories;
+      const seen = new Set();
+      return products
+        .filter((product) => product.category === category && product.subcategory)
+        .filter((product) => {
+          if (seen.has(product.subcategory)) return false;
+          seen.add(product.subcategory);
+          return true;
+        })
+        .map((product) => ({
+          name: product.subcategory,
+          image: product.image || "/favicon.svg",
+        }));
+    },
+    [categoryData, category, products]
   );
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
     const matchingProducts = products.filter((product) => {
       const matchesSearch = `${product.name} ${product.description || ""}`.toLowerCase().includes(query);
-      return matchesSearch && (category === "All" || product.category === category);
+      const matchesCategory = category === "All" || product.category === category;
+      const matchesSubcategory = !subcategory || product.subcategory === subcategory;
+      return matchesSearch && matchesCategory && matchesSubcategory;
     });
 
     if (sort === "price-low") return matchingProducts.sort((a, b) => a.price - b.price);
@@ -44,7 +70,7 @@ function Shop() {
       (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
     );
     return matchingProducts;
-  }, [products, search, category, sort]);
+  }, [products, search, category, subcategory, sort]);
 
   return (
     <div className="app">
@@ -83,7 +109,7 @@ function Shop() {
             </label>
           </div>
           <div className="shop-category-list">
-            {categories.map((item) => (
+            {allCategories.map((item) => (
               <button
                 key={item}
                 type="button"
@@ -102,11 +128,36 @@ function Shop() {
               </button>
             ))}
           </div>
+          {category !== "All" && subcategories.length > 0 && (
+            <div className="subcategory-image-grid shop-subcategory-image-grid" aria-label={`${category} subcategories`}>
+              {subcategories.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  className={`subcategory-image-card${subcategory === item.name ? " active" : ""}`}
+                  aria-pressed={subcategory === item.name}
+                  onClick={() => setSearchParams(
+                    { category, subcategory: item.name },
+                    { replace: true }
+                  )}
+                >
+                  <img src={item.image} alt={item.name} loading="lazy" />
+                  <span>{item.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         {error && (
           <div className="api-notice" role="alert">
             <span>{error}</span>
             <button type="button" onClick={retry}>Try again</button>
+          </div>
+        )}
+        {categoryError && (
+          <div className="api-notice" role="alert">
+            <span>{categoryError}</span>
+            <button type="button" onClick={retryCategories}>Retry categories</button>
           </div>
         )}
         {loading && <p className="page-message">Loading products...</p>}
@@ -131,22 +182,19 @@ function Shop() {
                     {product.stock <= 0 && <span className="product-tag">Sold out</span>}
                     <button
                       type="button"
-                      className={`wishlist-button${wishlisted.has(product._id) ? " active" : ""}`}
-                      aria-label={wishlisted.has(product._id) ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-                      onClick={() => setWishlisted((current) => {
-                        const next = new Set(current);
-                        if (next.has(product._id)) next.delete(product._id);
-                        else next.add(product._id);
-                        return next;
-                      })}
+                      className={`wishlist-button${wishlistIds.includes(product._id) ? " active" : ""}`}
+                      aria-label={wishlistIds.includes(product._id) ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                      onClick={() => toggleWishlist(product._id)}
                     >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill={wishlisted.has(product._id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill={wishlistIds.includes(product._id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
                       </svg>
                     </button>
                   </div>
                   <div className="product-info">
-                    <p className="product-category">{product.category}</p>
+                    <p className="product-category">
+                      {product.subcategory ? `${product.category} · ${product.subcategory}` : product.category}
+                    </p>
                     <h3>{product.name}</h3>
                     <p className="product-description">{product.description}</p>
                     <div className="price"><strong>₹{Number(product.price).toLocaleString("en-IN")}</strong></div>
