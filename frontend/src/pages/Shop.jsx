@@ -1,33 +1,19 @@
-import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/useCart";
-import { useWishlist } from "../context/useWishlist";
 import { useProducts } from "../context/useProducts";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
-import { useCategories } from "../context/useCategories";
-import { getProductAvailability } from "../productAvailability";
-
-const handleImageError = (event) => {
-  event.currentTarget.onerror = null;
-  event.currentTarget.src = "/favicon.svg";
-};
 
 function Shop() {
   const [search, setSearch] = useState("");
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category") || "All";
   const [sort, setSort] = useState("featured");
   const [view, setView] = useState("grid");
+  const [wishlisted, setWishlisted] = useState(() => new Set());
   const { products, loading, error, retry } = useProducts();
-  const {
-    categories: categoryData,
-    loading: categoriesLoading,
-    error: categoryError,
-    retry: retryCategories,
-  } = useCategories();
   const { addToCart } = useCart();
-  const { wishlistIds, toggleWishlist } = useWishlist();
 
   const categoryIcons = {
     All: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
@@ -41,33 +27,24 @@ function Shop() {
     Perfume: <path d="M10 3h4v3h-4V3Zm-2 3h8v3l3 4v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5l3-4V6Z" />,
   };
 
-  const categories = ["All", ...categoryData.map((item) => item.name)];
-  const category = searchParams.get("category") || "All";
-  const selectedCategory = categoryData.find((item) => item.name === category);
-  const categoryId = selectedCategory?._id || searchParams.get("categoryId") || "";
-  const pageLoading = loading || categoriesLoading;
-  const allCategories = [
-    ...categories,
-    ...new Set(products.map((product) => product.category).filter((item) => item && !categories.includes(item))),
-  ];
-  const query = search.trim().toLowerCase();
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = `${product.name} ${product.description || ""}`.toLowerCase().includes(query);
-    const matchesCategory = category === "All" || (
-      categoryId && product.categoryId
-        ? String(product.categoryId) === String(categoryId)
-        : product.category === category
-    );
-    return matchesSearch && matchesCategory;
-  });
+  const categories = useMemo(
+    () => ["All", ...new Set(products.map((product) => product.category).filter(Boolean))],
+    [products]
+  );
+  const filteredProducts = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const matchingProducts = products.filter((product) => {
+      const matchesSearch = `${product.name} ${product.description || ""}`.toLowerCase().includes(query);
+      return matchesSearch && (category === "All" || product.category === category);
+    });
 
-  if (sort === "price-low") filteredProducts.sort((a, b) => a.price - b.price);
-  if (sort === "price-high") filteredProducts.sort((a, b) => b.price - a.price);
-  if (sort === "newest") {
-    filteredProducts.sort(
+    if (sort === "price-low") return matchingProducts.sort((a, b) => a.price - b.price);
+    if (sort === "price-high") return matchingProducts.sort((a, b) => b.price - a.price);
+    if (sort === "newest") return matchingProducts.sort(
       (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
     );
-  }
+    return matchingProducts;
+  }, [products, search, category, sort]);
 
   return (
     <div className="app">
@@ -76,16 +53,8 @@ function Shop() {
         <section className="shop-hero">
           <div className="shop-hero-copy">
             <p className="hero-label">THE COLLECTION</p>
-            <h1>
-              {category !== "All"
-                ? <>{selectedCategory?.name || category}<br /><span>collection</span></>
-                : <>Find your next<br /><span>favourite.</span></>}
-            </h1>
-            <p>
-              {category !== "All"
-                ? `Explore products in ${selectedCategory?.name || category}.`
-                : <>Explore our curated collection of premium<br />fashion essentials.</>}
-            </p>
+            <h1>Find your next<br /><span>favourite.</span></h1>
+            <p>Explore our curated collection of premium<br />fashion essentials.</p>
           </div>
           <div className="shop-hero-image" role="img" aria-label="A premium fashion collection display">
             <img
@@ -114,12 +83,15 @@ function Shop() {
             </label>
           </div>
           <div className="shop-category-list">
-            {allCategories.map((item) => (
+            {categories.map((item) => (
               <button
                 key={item}
                 type="button"
                 className={`shop-category-chip${category === item ? " active-category" : ""}${item === "All" ? " all-category" : ""}`}
-                onClick={() => navigate(item === "All" ? "/shop" : `/shop?category=${encodeURIComponent(item)}`)}
+                onClick={() => setSearchParams(
+                  item === "All" ? {} : { category: item },
+                  { replace: true }
+                )}
               >
                 <span className="shop-category-icon">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -130,14 +102,6 @@ function Shop() {
               </button>
             ))}
           </div>
-          {category !== "All" && (
-            <Link
-              className="category-back-button"
-              to="/categories"
-            >
-              ← Back to Categories
-            </Link>
-          )}
         </div>
         {error && (
           <div className="api-notice" role="alert">
@@ -145,19 +109,11 @@ function Shop() {
             <button type="button" onClick={retry}>Try again</button>
           </div>
         )}
-        {categoryError && (
-          <div className="api-notice" role="alert">
-            <span>{categoryError}</span>
-            <button type="button" onClick={retryCategories}>Retry categories</button>
-          </div>
-        )}
-        {pageLoading && <p className="page-message">Loading products...</p>}
-        {!pageLoading && (
+        {loading && <p className="page-message">Loading products...</p>}
+        {!loading && (
           <>
             <div className="shop-results-heading">
-              {filteredProducts.length > 0 && (
-                <p className="result-count">{filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}</p>
-              )}
+              <p className="result-count">{filteredProducts.length} products</p>
               <div className="view-toggle" aria-label="Product view">
                 <button type="button" className={view === "grid" ? "active" : ""} aria-label="Grid view" onClick={() => setView("grid")}>
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
@@ -167,51 +123,41 @@ function Shop() {
                 </button>
               </div>
             </div>
-            {filteredProducts.length > 0 ? (
-              <div className={`product-grid${view === "list" ? " product-grid-list" : ""}`}>
-                {filteredProducts.map((product) => {
-                  const availability = getProductAvailability(product);
-                  return (
-                    <article className="product-card" key={product._id}>
-                      <div className="product-image">
-                        <img src={product.image || "/favicon.svg"} alt={product.name} onError={handleImageError} />
-                        {availability.isSoldOut && <span className="product-tag">Sold out</span>}
-                        <button
-                          type="button"
-                          className={`wishlist-button${wishlistIds.includes(product._id) ? " active" : ""}`}
-                          aria-label={wishlistIds.includes(product._id) ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-                          onClick={() => toggleWishlist(product._id)}
-                        >
-                          <svg aria-hidden="true" viewBox="0 0 24 24" fill={wishlistIds.includes(product._id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-                          </svg>
-                        </button>
-                      </div>
-                      <div className="product-info">
-                        <p className="product-category">
-                          {product.category}
-                        </p>
-                        <p className="product-brand">Brand: {product.brand || "—"}</p>
-                        <h3>{product.name}</h3>
-                        {product.description && <p className="product-description">{product.description}</p>}
-                        <div className="price"><strong>{product.price == null ? "Price not set" : `₹${Number(product.price).toLocaleString("en-IN")}`}</strong></div>
-                        <button type="button" className="add-button" disabled={!availability.canAddToCart} onClick={() => addToCart(product)}>
-                          {availability.label}
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="empty-message">
-                {search.trim()
-                  ? "No products match your search."
-                  : category !== "All"
-                    ? `No products are available in ${selectedCategory?.name || category} yet.`
-                    : "No products are available yet."}
-              </p>
-            )}
+            <div className={`product-grid${view === "list" ? " product-grid-list" : ""}`}>
+              {filteredProducts.map((product) => (
+                <article className="product-card" key={product._id}>
+                  <div className="product-image">
+                    <img src={product.image || "/favicon.svg"} alt={product.name} />
+                    {product.stock <= 0 && <span className="product-tag">Sold out</span>}
+                    <button
+                      type="button"
+                      className={`wishlist-button${wishlisted.has(product._id) ? " active" : ""}`}
+                      aria-label={wishlisted.has(product._id) ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                      onClick={() => setWishlisted((current) => {
+                        const next = new Set(current);
+                        if (next.has(product._id)) next.delete(product._id);
+                        else next.add(product._id);
+                        return next;
+                      })}
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill={wishlisted.has(product._id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="product-info">
+                    <p className="product-category">{product.category}</p>
+                    <h3>{product.name}</h3>
+                    <p className="product-description">{product.description}</p>
+                    <div className="price"><strong>₹{Number(product.price).toLocaleString("en-IN")}</strong></div>
+                    <button className="add-button" disabled={product.stock <= 0} onClick={() => addToCart(product)}>
+                      {product.stock <= 0 ? "Out of stock" : "Add to cart +"}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {filteredProducts.length === 0 && <p className="empty-message">No products match your search.</p>}
           </>
         )}
         <Link className="shop-back-banner" to="/">

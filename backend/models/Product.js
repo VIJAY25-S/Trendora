@@ -19,29 +19,6 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
 
-    categoryId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Category",
-      default: null,
-    },
-
-    subcategory: {
-      type: String,
-      default: "",
-      trim: true,
-    },
-
-    subcategoryId: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
-
-    brand: {
-      type: String,
-      default: "",
-      trim: true,
-    },
-
     description: {
       type: String,
       default: "",

@@ -1,29 +1,16 @@
-import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { useCategories } from "../context/useCategories";
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useProducts } from "../context/useProducts";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
-const handleImageError = (event) => {
-  event.currentTarget.onerror = null;
-  event.currentTarget.src = "/favicon.svg";
-};
-
 function Categories() {
-  const { categories, loading, error, retry } = useCategories();
-  const { products } = useProducts();
-  const [searchParams] = useSearchParams();
-  const selectedName = searchParams.get("category") || "";
-  const selectedCategory = categories.find((category) => category.name === selectedName);
-  const countCategoryProducts = (category) => products.filter((product) => (
-    product.categoryId
-      ? String(product.categoryId) === String(category._id)
-      : product.category === category.name
-  )).length;
+  const { products, loading, error, retry } = useProducts();
 
-  if (!loading && selectedCategory) {
-    return <Navigate to={`/shop?category=${encodeURIComponent(selectedCategory.name)}`} replace />;
-  }
+  const categories = useMemo(
+    () => [...new Set(products.map((product) => product.category).filter(Boolean))],
+    [products]
+  );
 
   return (
     <div className="app">
@@ -46,25 +33,24 @@ function Categories() {
           {!loading && (
             <div className="category-card-grid">
               {categories.map((category) => {
-                const productCount = countCategoryProducts(category);
+                const categoryProducts = products.filter((product) => product.category === category);
+                const featured = categoryProducts[0];
                 return (
-                  <article className="category-card" key={category._id}>
-                    <Link
-                      className="category-card-main"
-                      to={`/shop?category=${encodeURIComponent(category.name)}`}
-                    >
-                      <img
-                        src={category.image || "/favicon.svg"}
-                        alt={`${category.name} collection`}
-                        onError={handleImageError}
-                      />
-                      <div>
-                        <h2>{category.name}</h2>
-                        {productCount > 0 && <p>{productCount} {productCount === 1 ? "product" : "products"}</p>}
-                        <span>Explore collection →</span>
-                      </div>
-                    </Link>
-                  </article>
+                  <Link
+                    className="category-card"
+                    key={category}
+                    to={`/shop?category=${encodeURIComponent(category)}`}
+                  >
+                    <img
+                      src={featured?.image || "/favicon.svg"}
+                      alt={`${category} collection`}
+                    />
+                    <div>
+                      <h2>{category}</h2>
+                      <p>{categoryProducts.length} products</p>
+                      <span>Shop collection →</span>
+                    </div>
+                  </Link>
                 );
               })}
               {!error && categories.length === 0 && (

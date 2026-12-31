@@ -20,7 +20,6 @@ import AddProduct from "./admin/AddProduct";
 import AdminOrders from "./admin/AdminOrders";
 import AdminCustomers from "./admin/AdminCustomers";
 import Notifications from "./pages/Notifications";
-import Wishlist from "./pages/Wishlist";
 
 function App() {
   return (
@@ -33,7 +32,6 @@ function App() {
         <Route path="/categories" element={<Categories />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/cart" element={<Cart />} />
-        <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin/login" element={<Login adminOnly />} />
         <Route path="/register" element={<Register />} />

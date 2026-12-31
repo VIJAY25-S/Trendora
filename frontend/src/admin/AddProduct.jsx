@@ -1,18 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import API from "../services/api";
-import { useCategories } from "../context/useCategories";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
 function AddProduct() {
-  const { categories, loading: categoriesLoading, error: categoriesError, retry } = useCategories();
   const [form, setForm] = useState({
     name: "",
     price: "",
-    categoryId: "",
-    subcategoryId: "",
-    brand: "",
+    category: "",
     image: "",
     description: "",
     stock: "10",
@@ -22,12 +18,7 @@ function AddProduct() {
   const [saving, setSaving] = useState(false);
 
   const updateField = (event) => {
-    const { name, value } = event.target;
-    setForm((current) => ({
-      ...current,
-      [name]: value,
-      ...(name === "categoryId" ? { subcategoryId: "" } : {}),
-    }));
+    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
   const handleSubmit = async (event) => {
@@ -37,13 +28,10 @@ function AddProduct() {
     setSaving(true);
 
     try {
-      const selectedCategory = categories.find((category) => category._id === form.categoryId);
-      const selectedSubcategory = selectedCategory?.subcategories.find((item) => item._id === form.subcategoryId);
       await API.post("/products", {
         ...form,
         name: form.name.trim(),
-        category: selectedCategory?.name || "",
-        subcategory: selectedSubcategory?.name || "",
+        category: form.category.trim(),
         price: Number(form.price),
         stock: Number(form.stock),
       });
@@ -51,9 +39,7 @@ function AddProduct() {
       setForm({
         name: "",
         price: "",
-        categoryId: "",
-        subcategoryId: "",
-        brand: "",
+        category: "",
         image: "",
         description: "",
         stock: "10",
@@ -93,29 +79,12 @@ function AddProduct() {
             />
           </label>
           <label>
-            Main category
-            <select name="categoryId" value={form.categoryId} onChange={updateField} required disabled={categoriesLoading}>
-              <option value="">{categoriesLoading ? "Loading categories..." : "Select a category"}</option>
-              {categories.map((category) => <option key={category._id} value={category._id}>{category.name}</option>)}
-            </select>
+            Category
+            <input name="category" value={form.category} onChange={updateField} required />
           </label>
           <label>
-            Subcategory
-            <select name="subcategoryId" value={form.subcategoryId} onChange={updateField} required disabled={!form.categoryId}>
-              <option value="">Select a subcategory</option>
-              {categories.find((category) => category._id === form.categoryId)?.subcategories.map((subcategory) => (
-                <option key={subcategory._id} value={subcategory._id}>{subcategory.name}</option>
-              ))}
-            </select>
-          </label>
-          {categoriesError && <div className="error-panel" role="alert"><p>{categoriesError}</p><button className="secondary-button" type="button" onClick={retry}>Try again</button></div>}
-          <label>
-            Brand
-            <input name="brand" value={form.brand} onChange={updateField} />
-          </label>
-          <label>
-            Product image URL
-            <input name="image" type="url" value={form.image} onChange={updateField} required />
+            Image URL
+            <input name="image" type="url" value={form.image} onChange={updateField} />
           </label>
           <label>
             Description

@@ -138,9 +138,7 @@ function AdminDashboard() {
                       {stats.categories.map((category) => (
                         <li key={category.name}>
                           <span><strong>{category.name}</strong></span>
-                          {category.productCount > 0 && (
-                            <span>{category.productCount} {category.productCount === 1 ? "product" : "products"}</span>
-                          )}
+                          <span>{category.productCount} {category.productCount === 1 ? "product" : "products"}</span>
                         </li>
                       ))}
                     </ul>
@@ -158,8 +156,8 @@ function AdminDashboard() {
                       {stats.recentProducts.map((product) => (
                         <article className="dashboard-product" key={product._id}>
                           <img src={product.image || "/favicon.svg"} alt="" />
-                          <div><strong>{product.name}</strong><small>{product.category} · {product.stock == null ? "stock not set" : `${product.stock} in stock`}</small></div>
-                          <strong>{product.price == null ? "Price not set" : `₹${Number(product.price).toLocaleString("en-IN")}`}</strong>
+                          <div><strong>{product.name}</strong><small>{product.category} · {product.stock} in stock</small></div>
+                          <strong>₹{product.price.toLocaleString("en-IN")}</strong>
                         </article>
                       ))}
                     </div>

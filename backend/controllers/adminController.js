@@ -22,7 +22,7 @@ const getStats = async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(5)
       .lean(),
-    Product.find({ stock: { $type: "number", $lte: 5 } })
+    Product.find({ stock: { $lte: 5 } })
       .select("name category stock")
       .sort({ stock: 1, name: 1 })
       .limit(5)
