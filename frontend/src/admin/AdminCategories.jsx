@@ -6,6 +6,10 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 
 const emptyForm = () => ({ name: "", image: "", imageFile: null, preview: "", subcategories: [] });
+const handleImageError = (event) => {
+  event.currentTarget.onerror = null;
+  event.currentTarget.src = "/favicon.svg";
+};
 
 const readPreview = (file) => new Promise((resolve, reject) => {
   const reader = new FileReader();
@@ -255,7 +259,7 @@ function AdminCategories() {
           </label>
           {(form.preview || form.image) && (
             <div className="category-image-preview">
-              <img src={form.preview || form.image} alt="Category preview" />
+              <img src={form.preview || form.image} alt="Category preview" onError={handleImageError} />
               <button type="button" className="secondary-button" onClick={() => setForm((current) => ({ ...current, image: "", imageFile: null, preview: "" }))}>Remove image</button>
             </div>
           )}
@@ -286,7 +290,7 @@ function AdminCategories() {
                 </label>
                 {(item.preview || item.image) && (
                   <div className="category-image-preview">
-                    <img src={item.preview || item.image} alt={`${item.name || "Subcategory"} preview`} />
+                    <img src={item.preview || item.image} alt={`${item.name || "Subcategory"} preview`} onError={handleImageError} />
                     <button type="button" className="secondary-button" onClick={() => setSubcategoryField(index, "preview", "", null)}>Remove image</button>
                   </div>
                 )}
@@ -313,13 +317,13 @@ function AdminCategories() {
           <div className="admin-list">
             {filteredCategories.map((category) => (
               <article className="admin-card category-admin-card" key={category._id}>
-                <img className="category-admin-image" src={category.image || "/favicon.svg"} alt="" />
+                <img className="category-admin-image" src={category.image || "/favicon.svg"} alt="" onError={handleImageError} />
                 <div className="category-admin-copy">
                   <h3>{category.name}</h3>
                   <p>{productCounts[category.name]?.total || 0} products · {category.subcategories.length} subcategories</p>
                   <div className="category-admin-subcategory-grid">
                     {category.subcategories.map((item) => (
-                      <span key={item._id}><img src={item.image || "/favicon.svg"} alt="" />{item.name} ({productCounts[category.name]?.subcategories[item.name] || 0})</span>
+                      <span key={item._id}><img src={item.image || "/favicon.svg"} alt="" onError={handleImageError} />{item.name} ({productCounts[category.name]?.subcategories[item.name] || 0})</span>
                     ))}
                   </div>
                 </div>

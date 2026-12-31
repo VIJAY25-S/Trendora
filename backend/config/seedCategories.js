@@ -34,7 +34,7 @@ const categories = [
       ["Watches", "photo-1523275335684-37898b6baf30"],
       ["Sunglasses", "photo-1511499767150-a48a237f0083"],
       ["Wallets", "photo-1627123424574-724758594e93"],
-      ["Belts", "photo-1624222247344-550fb8ae1fb6"],
+      ["Belts", "photo-1664286074176-5206ee5dc878"],
       ["Bags", "photo-1548036328-c9fa89d128fa"],
     ],
   },

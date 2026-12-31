@@ -61,7 +61,7 @@ After installing dependencies in both folders and configuring MongoDB, you can a
 npm run dev
 ```
 
-The backend seeds the MongoDB catalog with starter products when the collection is empty. The storefront displays products returned by the API; an unavailable API is reported with a retry option rather than replaced with non-purchasable sample products.
+The backend does not seed demo products. Add real products from the admin dashboard; the storefront displays products returned by the API and reports database/API errors with a retry option.
 
 ## Deploy to Render
 

@@ -5,7 +5,6 @@ const path = require("path");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
-const seedProductsIfEmpty = require("./config/seedProducts");
 const seedCategoriesIfEmpty = require("./config/seedCategories");
 const migrateLegacyCategories = require("./config/migrateLegacyCategories");
 
@@ -67,7 +66,6 @@ if (require.main === module) {
     connectDB()
       .then(bootstrapAdmin)
       .then(seedCategoriesIfEmpty)
-      .then(seedProductsIfEmpty)
       .then(migrateLegacyCategories)
       .then(() => {
         app.listen(PORT, "0.0.0.0", () => {

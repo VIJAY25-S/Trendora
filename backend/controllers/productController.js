@@ -1,5 +1,6 @@
 
 const Product = require("../models/Product");
+const Order = require("../models/Order");
 const Notification = require("../models/Notification");
 const Category = require("../models/Category");
 const mongoose = require("mongoose");
@@ -115,7 +116,16 @@ const updateProduct = async (req, res) => {
 };
 
 const deleteProduct = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: "Invalid product reference." });
+  }
   try {
+    const hasOrderHistory = await Order.exists({ "items.product": req.params.id });
+    if (hasOrderHistory) {
+      return res.status(409).json({
+        message: "This product has order history and cannot be deleted.",
+      });
+    }
     const product = await Product.findByIdAndDelete(req.params.id);
 
     if (!product) {

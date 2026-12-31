@@ -7,6 +7,11 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { useCategories } from "../context/useCategories";
 
+const handleImageError = (event) => {
+  event.currentTarget.onerror = null;
+  event.currentTarget.src = "/favicon.svg";
+};
+
 function Shop() {
   const [search, setSearch] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -32,6 +37,10 @@ function Shop() {
   };
 
   const categories = useMemo(() => ["All", ...categoryData.map((item) => item.name)], [categoryData]);
+  const selectedCategory = categoryData.find((item) => item.name === category);
+  const selectedSubcategory = selectedCategory?.subcategories.find((item) => item.name === subcategory);
+  const categoryId = searchParams.get("categoryId") || selectedCategory?._id || "";
+  const subcategoryId = searchParams.get("subcategoryId") || selectedSubcategory?._id || "";
   const allCategories = useMemo(() => [
     ...categories,
     ...new Set(products.map((product) => product.category).filter((item) => item && !categories.includes(item))),
@@ -55,22 +64,29 @@ function Shop() {
     },
     [categoryData, category, products]
   );
-  const filteredProducts = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const matchingProducts = products.filter((product) => {
-      const matchesSearch = `${product.name} ${product.description || ""}`.toLowerCase().includes(query);
-      const matchesCategory = category === "All" || product.category === category;
-      const matchesSubcategory = !subcategory || product.subcategory === subcategory;
-      return matchesSearch && matchesCategory && matchesSubcategory;
-    });
+  const query = search.trim().toLowerCase();
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = `${product.name} ${product.description || ""}`.toLowerCase().includes(query);
+    const matchesCategory = category === "All" || (
+      categoryId && product.categoryId
+        ? String(product.categoryId) === String(categoryId)
+        : product.category === category
+    );
+    const matchesSubcategory = !subcategory || (
+      subcategoryId && product.subcategoryId
+        ? String(product.subcategoryId) === String(subcategoryId)
+        : product.subcategory === subcategory
+    );
+    return matchesSearch && matchesCategory && matchesSubcategory;
+  });
 
-    if (sort === "price-low") return matchingProducts.sort((a, b) => a.price - b.price);
-    if (sort === "price-high") return matchingProducts.sort((a, b) => b.price - a.price);
-    if (sort === "newest") return matchingProducts.sort(
+  if (sort === "price-low") filteredProducts.sort((a, b) => a.price - b.price);
+  if (sort === "price-high") filteredProducts.sort((a, b) => b.price - a.price);
+  if (sort === "newest") {
+    filteredProducts.sort(
       (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
     );
-    return matchingProducts;
-  }, [products, search, category, subcategory, sort]);
+  }
 
   return (
     <div className="app">
@@ -79,8 +95,20 @@ function Shop() {
         <section className="shop-hero">
           <div className="shop-hero-copy">
             <p className="hero-label">THE COLLECTION</p>
-            <h1>Find your next<br /><span>favourite.</span></h1>
-            <p>Explore our curated collection of premium<br />fashion essentials.</p>
+            <h1>
+              {subcategory
+                ? <>{selectedSubcategory?.name || subcategory}<br /><span>collection</span></>
+                : category !== "All"
+                  ? <>{selectedCategory?.name || category}<br /><span>collection</span></>
+                  : <>Find your next<br /><span>favourite.</span></>}
+            </h1>
+            <p>
+              {subcategory
+                ? `Browse ${filteredProducts.length} products in ${selectedSubcategory?.name || subcategory}.`
+                : category !== "All"
+                  ? `Explore products in ${selectedCategory?.name || category}.`
+                  : <>Explore our curated collection of premium<br />fashion essentials.</>}
+            </p>
           </div>
           <div className="shop-hero-image" role="img" aria-label="A premium fashion collection display">
             <img
@@ -128,6 +156,16 @@ function Shop() {
               </button>
             ))}
           </div>
+          {category !== "All" && (
+            <Link
+              className="category-back-button"
+              to={selectedCategory
+                ? `/categories?category=${encodeURIComponent(selectedCategory.name)}`
+                : "/categories"}
+            >
+              ← Back to Categories
+            </Link>
+          )}
           {category !== "All" && subcategories.length > 0 && (
             <div className="subcategory-image-grid shop-subcategory-image-grid" aria-label={`${category} subcategories`}>
               {subcategories.map((item) => (
@@ -137,11 +175,16 @@ function Shop() {
                   className={`subcategory-image-card${subcategory === item.name ? " active" : ""}`}
                   aria-pressed={subcategory === item.name}
                   onClick={() => setSearchParams(
-                    { category, subcategory: item.name },
+                    {
+                      category,
+                      subcategory: item.name,
+                      ...(selectedCategory ? { categoryId: selectedCategory._id } : {}),
+                      ...(item._id ? { subcategoryId: item._id } : {}),
+                    },
                     { replace: true }
                   )}
                 >
-                  <img src={item.image} alt={item.name} loading="lazy" />
+                  <img src={item.image || "/favicon.svg"} alt={item.name} loading="lazy" onError={handleImageError} />
                   <span>{item.name}</span>
                 </button>
               ))}
@@ -178,7 +221,7 @@ function Shop() {
               {filteredProducts.map((product) => (
                 <article className="product-card" key={product._id}>
                   <div className="product-image">
-                    <img src={product.image || "/favicon.svg"} alt={product.name} />
+                    <img src={product.image || "/favicon.svg"} alt={product.name} onError={handleImageError} />
                     {product.stock <= 0 && <span className="product-tag">Sold out</span>}
                     <button
                       type="button"
@@ -195,6 +238,7 @@ function Shop() {
                     <p className="product-category">
                       {product.subcategory ? `${product.category} · ${product.subcategory}` : product.category}
                     </p>
+                    {product.brand && <p className="product-brand">{product.brand}</p>}
                     <h3>{product.name}</h3>
                     <p className="product-description">{product.description}</p>
                     <div className="price"><strong>₹{Number(product.price).toLocaleString("en-IN")}</strong></div>

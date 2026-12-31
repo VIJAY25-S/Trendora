@@ -41,7 +41,24 @@ const subcategoryMappings = {
   "hair care": "Haircare",
 };
 
+const brokenBeltImage = "https://images.unsplash.com/photo-1624222247344-550fb8ae1fb6?auto=format&fit=crop&w=900&q=85";
+const beltImage = "https://images.unsplash.com/photo-1664286074176-5206ee5dc878?auto=format&fit=crop&w=900&q=85";
+
+const productNameSubcategories = {
+  "classic white sneakers": "Sneakers",
+  jewellery: "Jewellery",
+  "premium steel water bottle": "Water Bottles",
+  "everyday makeup essentials set": "Makeup",
+  "amber bloom eau de parfum": "Perfume",
+  "hydrating glow face serum": "Skincare",
+};
+
 async function migrateLegacyCategories() {
+  await Category.updateOne(
+    { "subcategories.name": "Belts", "subcategories.image": brokenBeltImage },
+    { $set: { "subcategories.$.image": beltImage } }
+  );
+
   let modifiedCount = 0;
   for (const mapping of categoryMappings) {
     const category = await Category.findOne({ name: mapping.to });
@@ -51,7 +68,9 @@ async function migrateLegacyCategories() {
     const operations = products.map((product) => {
       const currentSubcategory = (product.subcategory || "").trim();
       const normalizedSubcategory = currentSubcategory.toLocaleLowerCase("en");
-      const mappedName = subcategoryMappings[normalizedSubcategory] || currentSubcategory;
+      const mappedName = subcategoryMappings[normalizedSubcategory]
+        || productNameSubcategories[product.name.toLocaleLowerCase("en")]
+        || currentSubcategory;
       const subcategory = category.subcategories.find(
         (item) => item.name.toLocaleLowerCase("en") === mappedName.toLocaleLowerCase("en")
       );
