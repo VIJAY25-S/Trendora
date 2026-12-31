@@ -71,6 +71,25 @@ const initialProducts = [
   ...additionalProducts,
 ];
 
+const newProducts = [
+  {
+    name: "Everyday Leather Jacket",
+    price: 2999,
+    category: "Clothing",
+    description: "A versatile leather-look jacket for cool evenings and everyday outfits.",
+    image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=85",
+    stock: 12,
+  },
+  {
+    name: "Classic UV-Protection Sunglasses",
+    price: 999,
+    category: "Accessories",
+    description: "Lightweight sunglasses with a timeless frame for sunny days.",
+    image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=85",
+    stock: 15,
+  },
+];
+
 const hiddenAccessoryNames = [
   "Classic Jewellery Set",
   "Classic Analog Watch",
@@ -124,6 +143,23 @@ async function restoreOriginalCatalog() {
   console.log("Restored the original eight-product storefront catalog.");
 }
 
+async function seedNewProducts() {
+  const results = await Promise.all(
+    newProducts.map((product) =>
+      Product.updateOne(
+        { name: product.name, category: product.category },
+        { $setOnInsert: { ...product, isVisible: true } },
+        { upsert: true, runValidators: true }
+      )
+    )
+  );
+  const addedCount = results.filter((result) => result.upsertedCount > 0).length;
+
+  if (addedCount > 0) {
+    console.log(`Added ${addedCount} new products to the storefront catalog.`);
+  }
+}
+
 async function seedProductsIfEmpty() {
   const productCount = await Product.countDocuments();
 
@@ -175,4 +211,4 @@ async function seedProductsIfEmpty() {
   );
 }
 
-module.exports = { restoreOriginalCatalog, seedProductsIfEmpty };
+module.exports = { restoreOriginalCatalog, seedNewProducts, seedProductsIfEmpty };
