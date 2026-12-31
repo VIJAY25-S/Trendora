@@ -2262,6 +2262,10 @@ footer .logo span {
   height: 17px;
 }
 
+.wishlist-nav-button {
+  color: #78370f;
+}
+
 .login-button {
   padding: 9px 15px;
   border-radius: 7px;
@@ -3213,6 +3217,35 @@ footer .logo span {
   color: #78370f;
 }
 
+.wishlist-page {
+  width: min(1160px, 90%);
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 48px 0 70px;
+}
+
+.wishlist-count {
+  margin: -10px 0 18px;
+  color: #68584d;
+  font-size: 13px;
+}
+
+.wishlist-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 54px 20px;
+  border: 1px solid #eadfd5;
+  border-radius: 10px;
+  background: #fffaf5;
+  color: #68584d;
+}
+
+.wishlist-empty a {
+  color: #78370f;
+  font-weight: 700;
+}
+
 .product-info {
   min-height: 142px;
   padding: 10px 10px 12px;
@@ -3632,6 +3665,18 @@ footer .logo span {
 
 .offer-sender .success-message {
   grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .wishlist-page {
+    width: 94%;
+  }
+}
+
+@media (max-width: 520px) {
+  .wishlist-nav-button span {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {

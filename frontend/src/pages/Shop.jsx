@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/useCart";
+import { useWishlist } from "../context/useWishlist";
 import { useProducts } from "../context/useProducts";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
@@ -11,9 +12,9 @@ function Shop() {
   const category = searchParams.get("category") || "All";
   const [sort, setSort] = useState("featured");
   const [view, setView] = useState("grid");
-  const [wishlisted, setWishlisted] = useState(() => new Set());
   const { products, loading, error, retry } = useProducts();
   const { addToCart } = useCart();
+  const { wishlistIds, toggleWishlist } = useWishlist();
 
   const categoryIcons = {
     All: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
@@ -131,16 +132,12 @@ function Shop() {
                     {product.stock <= 0 && <span className="product-tag">Sold out</span>}
                     <button
                       type="button"
-                      className={`wishlist-button${wishlisted.has(product._id) ? " active" : ""}`}
-                      aria-label={wishlisted.has(product._id) ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-                      onClick={() => setWishlisted((current) => {
-                        const next = new Set(current);
-                        if (next.has(product._id)) next.delete(product._id);
-                        else next.add(product._id);
-                        return next;
-                      })}
+                      className={`wishlist-button${wishlistIds.includes(String(product._id)) ? " active" : ""}`}
+                      aria-label={wishlistIds.includes(String(product._id)) ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                      aria-pressed={wishlistIds.includes(String(product._id))}
+                      onClick={() => toggleWishlist(product._id)}
                     >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill={wishlisted.has(product._id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill={wishlistIds.includes(String(product._id)) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
                       </svg>
                     </button>

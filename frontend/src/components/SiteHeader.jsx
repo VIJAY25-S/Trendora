@@ -1,12 +1,14 @@
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
+import { useWishlist } from "../context/useWishlist";
 import { useEffect, useState } from "react";
 import API from "../services/api";
 
 function SiteHeader() {
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
+  const { wishlistIds } = useWishlist();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
@@ -55,6 +57,16 @@ function SiteHeader() {
               <circle cx="18" cy="20" r="1" />
             </svg>
             <span>Cart ({itemCount})</span>
+          </Link>
+          <Link
+            className="cart-button wishlist-nav-button"
+            to="/wishlist"
+            aria-label={`Wishlist (${wishlistIds.length})`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+            </svg>
+            <span>Wishlist ({wishlistIds.length})</span>
           </Link>
 
           {user ? (
